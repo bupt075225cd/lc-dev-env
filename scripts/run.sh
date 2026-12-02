@@ -158,6 +158,7 @@ fi
 
 log_info "启动容器: $CONTAINER_NAME（$RUNTIME）"
 "$RUNTIME" run -d --name "$CONTAINER_NAME" \
+  --security-opt label=disable \
   --restart=unless-stopped \
   --cap-add AUDIT_WRITE \
   -p "${SSH_PORT}:22" \

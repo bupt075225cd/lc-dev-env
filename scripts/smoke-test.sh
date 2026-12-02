@@ -144,6 +144,7 @@ fi
 
 log_info "启动测试容器: $SMOKE_NAME"
 if ! "$RUNTIME" run -d --name "$SMOKE_NAME" \
+      --security-opt label=disable \
       --cap-add AUDIT_WRITE \
       "${port_args[@]}" \
       -v "$TMP_DIR/mnt:/home/data:Z" \
