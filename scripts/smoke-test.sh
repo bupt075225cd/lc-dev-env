@@ -301,12 +301,16 @@ check "g++ 可用"            'g++ --version'
 check "make 可用"           'make --version'
 check "cmake 可用"          'cmake --version'
 check "git 可用"            'git --version'
+check "less 可用"           'less --version'
 check "dsh 可用"            'dsh --version'
 
 log_info ""
 log_info "开发配置:"
 check "GOPROXY 指向国内代理"  'printf "%s" "$GOPROXY" | grep -q goproxy\.cn'
 check "git 全局身份已配置"    'test -n "$(git config --global user.name)" && test -n "$(git config --global user.email)"'
+check "git 分页器为 less"      'test "$(git config --global core.pager)" = "less"'
+check "git 补全脚本已启用"      'test -f /root/git-completion.bash && grep -q "git-completion.bash" /root/.bashrc'
+check "git Tab 补全已启用"      'bash -ic "complete -p git" 2>/dev/null | grep -q git'
 check "UTF-8 语言环境"        'printf "%s" "$LANG" | grep -qi utf-8'
 check "时区为 Asia/Shanghai"  'test "$(date +%Z)" = "CST"'
 check "git 分支提示符已启用"  'grep -q __git_ps1 /root/.bashrc && test -f /root/git-prompt.sh'

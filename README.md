@@ -15,10 +15,13 @@
 | Node.js | 26.13.1（npm 11.20.0） | 官方二进制 |
 | g++ / GCC | 15.2.0 | apt（系统默认） |
 | git | 2.53.0 | apt（系统默认） |
+| less | apt 系统版本（git 分页器） | apt（系统默认） |
 | DeepSeek Harness（`dsh`） | npm `latest`（当前 0.2.2-rc.5） | npm 全局安装 |
 
 - Go 模块代理：`https://goproxy.cn,direct`
 - Git 身份：`Liu Cong <nonpvirvatemail@163.com>`
+- Git 分页器：`less`（`git log/diff` 可上下翻页）
+- Git Tab 补全：内置官方 `files/git-completion.bash`（子命令、分支、文件补全），`bash-completion` 提供其他命令补全
 - SSH 服务：容器内 22 端口，`root` 密码 `123456`（见文末安全提示）
 
 ## 目录结构
@@ -31,7 +34,9 @@ lc-dev-env/
 ├── Dockerfile              # 开发环境镜像（构建源参数化）
 ├── dev-env.conf            # 默认配置（镜像仓库/容器名/端口/挂载）
 ├── files/
-│   └── entrypoint.sh       # 容器入口：启动 sshd + 守护 dsh web
+│   ├── entrypoint.sh       # 容器入口：启动 sshd + 守护 dsh web
+│   ├── git-completion.bash # 官方 git 补全脚本（Tab 补全）
+│   └── git-prompt.sh       # 官方 git 提示符脚本（显示当前分支）
 ├── scripts/
 │   ├── lib.sh              # 公共库：配置加载、运行时探测、版本钉住
 │   ├── build.sh            # 本机构建镜像（内网/阿里云源，本地测试用）
@@ -145,8 +150,8 @@ scripts/smoke-test.sh previous           # 测试 ACR 中的上一版
 scripts/smoke-test.sh --keep             # 保留测试容器，便于排查
 ```
 
-脚本会启动临时容器、通过 SSH 登录并检查：Go/Node/npm/pnpm/Python/g++/make/cmake/git 可用性与版本、
-GOPROXY/时区/locale/git 身份/git 提示符、`dsh` 可用性、`/home/data` 挂载读写、sshd 配置、
+脚本会启动临时容器、通过 SSH 登录并检查：Go/Node/npm/pnpm/Python/g++/make/cmake/git/less 可用性与版本、
+GOPROXY/时区/locale/git 身份/git 分页器/git 提示符/git Tab 补全、`dsh` 可用性、`/home/data` 挂载读写、sshd 配置、
 `dsh web` 自动启动（URL 已生成）与容器存活状态。
 
 ### 7. 本机构建镜像（本地验证 Dockerfile）

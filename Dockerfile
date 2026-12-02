@@ -35,7 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential gcc g++ make cmake pkg-config \
         python3 python3-pip python3-venv python3-dev \
         git curl wget ca-certificates xz-utils \
-        vim bash-completion \
+        vim less bash-completion \
         libssl-dev zlib1g-dev libffi-dev libbz2-dev \
         libreadline-dev libsqlite3-dev libncurses-dev \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
@@ -61,9 +61,11 @@ RUN npm install -g --registry="${NPM_REGISTRY}" pnpm
 RUN npm install -g --registry="${NPM_REGISTRY}" "@deepseek-ai/dsh@${DSH_VERSION}" \
     && dsh --version
 
-# 4) Git 用户身份配置（固化进镜像）
+# 4) Git 用户身份与分页器配置（固化进镜像）
+#    core.pager=less：git log/diff 等长输出可上下翻页，避免只显示 --More--
 RUN git config --global user.email "nonpvirvatemail@163.com" \
-    && git config --global user.name "Liu Cong"
+    && git config --global user.name "Liu Cong" \
+    && git config --global core.pager less
 
 # 5) 安装 SSH 服务，允许 root 密码登录（密码 123456）
 #    root 密码登录默认被限制，通过 sshd_config.d 覆盖为允许密码登录。
@@ -88,11 +90,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssh-server 
 
 EXPOSE 22 3080
 
-# 6) bash 提示符：启用 git 分支显示
-#    构建时将 files/ 下的官方 git-prompt.sh 复制到 /root，source 它提供 __git_ps1
+# 6) bash 交互增强：git Tab 补全 + 分支提示符
+#    - 内置官方 git-completion.bash：git 的子命令/分支/文件补全（Git 自动补全的实际实现）
+#    - 内置官方 git-prompt.sh：提供 __git_ps1，在提示符中显示当前分支
+#    - source bash-completion：提供 git 之外其他命令的补全（apt/systemctl 等）
+#    注意：ssh 登录的交互 shell 只读 ~/.bashrc，所以必须写进 .bashrc
+#    （/etc/profile.d/bash_completion.sh 仅对 login shell 生效，嵌套 bash 里会失效）。
+COPY files/git-completion.bash /root/git-completion.bash
 COPY files/git-prompt.sh /root/git-prompt.sh
-RUN printf '%s\n' 'source ~/git-prompt.sh' \
-                  'export PS1='"'"'[\u@\h \W\[\033[32m\]$(__git_ps1 " (%s)")\[\033[0m\]]\$ '"'"'' \
+RUN printf '%s\n' \
+        'if [ -f /usr/share/bash-completion/bash_completion ]; then' \
+        '    . /usr/share/bash-completion/bash_completion' \
+        'fi' \
+        'source ~/git-completion.bash' \
+        'source ~/git-prompt.sh' \
+        'export PS1='"'"'[\u@\h \W\[\033[32m\]$(__git_ps1 " (%s)")\[\033[0m\]]\$ '"'"'' \
         >> /root/.bashrc
 
 # 7) 入口脚本：启动 sshd，并在前台守护 dsh web（自动重启）
