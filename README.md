@@ -21,6 +21,7 @@
 - Go 模块代理：`https://goproxy.cn,direct`
 - Git 身份：`Liu Cong <nonpvirvatemail@163.com>`
 - Git 分页器：`less`（`git log/diff` 可上下翻页）
+- Git 路径显示：`core.quotepath=false`（`git status/diff` 直接显示中文文件名）
 - Git Tab 补全：内置官方 `files/git-completion.bash`（子命令、分支、文件补全），`bash-completion` 提供其他命令补全
 - SSH 服务：容器内 22 端口，`root` 密码 `123456`（见文末安全提示）
 
@@ -151,7 +152,7 @@ scripts/smoke-test.sh --keep             # 保留测试容器，便于排查
 ```
 
 脚本会启动临时容器、通过 SSH 登录并检查：Go/Node/npm/pnpm/Python/g++/make/cmake/git/less 可用性与版本、
-GOPROXY/时区/locale/git 身份/git 分页器/git 提示符/git Tab 补全、`dsh` 可用性、`/home/data` 挂载读写、sshd 配置、
+GOPROXY/时区/locale/git 身份/git 分页器/git 路径显示/git 提示符/git Tab 补全、`dsh` 可用性、`/home/data` 挂载读写、sshd 配置、
 `dsh web` 自动启动（URL 已生成）与容器存活状态。
 
 ### 7. 本机构建镜像（本地验证 Dockerfile）

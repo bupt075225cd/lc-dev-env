@@ -309,6 +309,7 @@ log_info "开发配置:"
 check "GOPROXY 指向国内代理"  'printf "%s" "$GOPROXY" | grep -q goproxy\.cn'
 check "git 全局身份已配置"    'test -n "$(git config --global user.name)" && test -n "$(git config --global user.email)"'
 check "git 分页器为 less"      'test "$(git config --global core.pager)" = "less"'
+check "git 中文路径不转义"      'test "$(git config --global core.quotepath)" = "false"'
 check "git 补全脚本已启用"      'test -f /root/git-completion.bash && grep -q "git-completion.bash" /root/.bashrc'
 check "git Tab 补全已启用"      'bash -ic "complete -p git" 2>/dev/null | grep -q git'
 check "UTF-8 语言环境"        'printf "%s" "$LANG" | grep -qi utf-8'

@@ -63,9 +63,11 @@ RUN npm install -g --registry="${NPM_REGISTRY}" "@deepseek-ai/dsh@${DSH_VERSION}
 
 # 4) Git 用户身份与分页器配置（固化进镜像）
 #    core.pager=less：git log/diff 等长输出可上下翻页，避免只显示 --More--
+#    core.quotepath=false：git status/diff 直接显示中文等非 ASCII 路径，不转义为八进制
 RUN git config --global user.email "nonpvirvatemail@163.com" \
     && git config --global user.name "Liu Cong" \
-    && git config --global core.pager less
+    && git config --global core.pager less \
+    && git config --global core.quotepath false
 
 # 5) 安装 SSH 服务，允许 root 密码登录（密码 123456）
 #    root 密码登录默认被限制，通过 sshd_config.d 覆盖为允许密码登录。
